@@ -6,6 +6,7 @@
         android:label="INSTA MATRIX AI TOOL"
         android:theme="@android:style/Theme.Material.NoActionBar"
         android:supportsRtl="true">
+
         <activity
             android:name=".MainActivity"
             android:exported="true">
@@ -14,5 +15,6 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
     </application>
 </manifest>
