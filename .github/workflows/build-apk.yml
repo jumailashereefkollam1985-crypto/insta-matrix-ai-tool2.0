@@ -4,14 +4,18 @@ name: INSTA MATRIX AI TOOL APK BUILD
 on:
   workflow_dispatch:
   push:
-    branches: [main, master]
+    branches:
+      - main
+      - master
 
 permissions:
   contents: read
 
 jobs:
   build:
+    name: Build Android APK
     runs-on: ubuntu-latest
+    timeout-minutes: 30
 
     steps:
       - name: Checkout Repository
@@ -28,11 +32,45 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Build APK
-        run: gradle --no-daemon assembleDebug
+      - name: Check Project Files
+        run: |
+          echo "Checking Android project files..."
+          ls -la
+          ls -la app/src/main
+          test -f app/src/main/AndroidManifest.xml
+          test -f app/build.gradle.kts
+
+      - name: Validate Android Manifest
+        run: |
+          python3 - <<'PY'
+          import xml.etree.ElementTree as ET
+          path = "app/src/main/AndroidManifest.xml"
+          ET.parse(path)
+          print("AndroidManifest.xml is valid XML")
+          PY
+
+      - name: Build Debug APK
+        run: gradle --no-daemon assembleDebug --stacktrace --info
+
+      - name: List APK Output
+        if: success()
+        run: |
+          find app/build/outputs/apk -type f -name "*.apk"
 
       - name: Upload APK
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: insta-matrix-ai-tool-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Upload Build Reports on Failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: insta-matrix-build-error-reports
+          path: app/build/reports/
+          if-no-files-found: ignore
+          retention-days: 7
